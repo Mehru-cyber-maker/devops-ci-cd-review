@@ -1,60 +1,37 @@
-# EvidenceGate research paper
+# EvidenceGate: research data and reproduction scripts
 
-**EvidenceGate: Checking Security Evidence Against CI/CD Release Artifacts**
+This folder holds the measurements and scripts behind the EvidenceGate study. The tool itself
+(version 0.1.0, the original experimental implementation) is in the adjacent `evidencegate/` folder.
+The manuscript is not published here while it is under review.
 
-A separate research manuscript reporting measurements from the existing prototype. All earlier repository files, including the literature review and tool source, are unchanged.
+## Contents
 
-## Download
+| Path | Content |
+|---|---|
+| `results/` | Cases and labels (`cases.json`), 273 decisions (`decisions.csv`), 910 rule outcomes (`rule_outcomes.csv`), metrics, timing observations, environment and source hashes (`environment.json`), unit test results (31 tests, version 0.1.0), browser checks (10), residual controls |
+| `scripts/run_evaluation.py` | Regenerates the decisions, rule outcomes, metrics and timing |
+| `scripts/test_dashboard.py` | Browser checks of the dashboard (Playwright and Chromium) |
+| `scripts/verify_results.py` | Checks that the saved results, tests and source hashes agree |
+| `scripts/make_figures.py` | Draws summary figures from the saved results into `figures/` |
+| `requirements-research.txt` | Python packages for the scripts |
 
-- [Read the PDF paper](EvidenceGate_Research_Paper.pdf)
-- [Download the editable Word paper](EvidenceGate_Research_Paper.docx)
-- [Read the manuscript on GitHub](EvidenceGate_Research_Paper.md)
-- [Download the paper, data, figures, and tool source](EvidenceGate_Research_Package.zip)
-
-On GitHub, open a PDF, Word, or ZIP file and select **Download raw file**.
-
-## Included results
-
-| Evaluation | Observed result |
-|:--|:--|
-| Functional fixtures | Full checker blocked 22/22 faulty cases; ablation blocked 17/22 |
-| Factorial combinations | Full checker blocked 63/63 faulty combinations; ablation blocked 56/63 |
-| Existing software tests | 31 passed; no failures, errors, or skips |
-| Browser checks | 10 passed, including downloads, file hashing, and mobile layout |
-| Timing | 400 raw observations at four input sizes |
-
-The paper contains **six figures and seven comparison tables**. Figures are supplied as PNG, SVG, and vector PDF; tables are editable CSV files.
-
-Results are from controlled synthetic cases. They do not establish real-world attack detection, product superiority, signature verification, or publication novelty. Two residual-trust demonstrations show why consistent false claims can still pass.
-
-## Inspect the evidence
-
-- [Raw decisions and metrics](results/)
-- [Software-test log](results/unittest.log)
-- [Browser results](results/browser_tests.json)
-- [Raw timing observations](results/timing_raw.csv)
-- [Environment and evaluated source hashes](results/environment.json)
-- [Figures](figures/) and [comparison tables](tables/)
-
-The manuscript uses short paragraphs and retains the earlier preference to omit citation markers and a bibliography. Add verified prior-work references and target-venue formatting before submission.
+All inputs are synthetic. No malware, real pipelines or personal data are included.
 
 ## Reproduce
 
-Use Python 3.10+ with the adjacent `evidencegate/` source folder. The downloadable package includes both folders. The tested environment used Python 3.12.14; timing will vary by machine.
-
-From this research folder:
+Python 3.10 or newer. From this folder:
 
 ```bash
 python -m pip install -r requirements-research.txt
+(cd ../evidencegate && python -m unittest discover -s tests)   # 31 tests
 python scripts/run_evaluation.py
-python scripts/make_figures.py
-python scripts/write_paper.py
-python scripts/build_documents.py
 python scripts/verify_results.py
 ```
 
-Document generation also needs the `pandoc` executable and DejaVu fonts. On Debian/Ubuntu these are available as `pandoc` and `fonts-dejavu-core`.
+Decisions and rule outcomes are deterministic because the policy assessment time is fixed at
+09:00 UTC on 25 October 2026; latency values vary between machines. For the browser checks, install
+Playwright and Chromium and adjust the Chromium path in `scripts/test_dashboard.py`.
 
-To rerun browser checks, install Playwright and Chromium, then run `python scripts/test_dashboard.py`. The checked-in script uses `/usr/bin/chromium`; adjust that path for your system. Run browser checks before generating Figure 6 if you want fresh browser observations; otherwise the saved browser results are used.
+## Licences
 
-The fixed policy-assessment time is a synthetic experiment setting, not a suggested production clock override. Regenerated timings and timestamps will differ. Rebuild the manuscript and figures after changing saved measurements.
+Code: Apache License 2.0. Data and documents: CC BY 4.0.

@@ -1,10 +1,9 @@
-"""Check traceability of saved measurements and manuscript assets."""
+"""Check traceability of saved measurements."""
 
 import csv
 import hashlib
 import json
 from pathlib import Path
-import re
 from statistics import median, quantiles
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,13 +52,7 @@ def main():
     environment = json.loads((ROOT/"results"/"environment.json").read_text())
     for name,expected in environment["source_sha256"].items():
         assert hashlib.sha256((ROOT.parent/name).read_bytes()).hexdigest() == expected,name
-    manuscript = (ROOT/"EvidenceGate_Research_Paper.md").read_text()
-    assert len(re.findall(r'^\*\*Figure \d+\.',manuscript,re.M)) == 6
-    assert len(re.findall(r'^\*\*Table \d+\.',manuscript,re.M)) == 7
-    for filename in re.findall(r'!\[[^\n]*\]\(([^)]+)\)',manuscript):
-        assert (ROOT/filename).is_file(),filename
-    assert len(list((ROOT/"tables").glob("table_*.csv"))) == 7
-    print("PASS: dataset labels, 273 decisions, 910 rule results, timing summaries, 31 tests, 10 browser checks, source hashes, and paper assets agree.")
+    print("PASS: dataset labels, 273 decisions, 910 rule results, timing summaries, 31 tests, 10 browser checks, and source hashes agree.")
 
 
 if __name__ == "__main__":
